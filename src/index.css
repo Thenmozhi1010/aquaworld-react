@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #020617;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(60rem 40rem at 12% -5%, rgba(6, 182, 212, 0.14), transparent 60%),
+      radial-gradient(50rem 36rem at 88% 8%, rgba(20, 184, 166, 0.11), transparent 55%),
+      radial-gradient(45rem 35rem at 50% 90%, rgba(14, 165, 233, 0.08), transparent 60%),
+      linear-gradient(180deg, #020617 0%, #071022 45%, #0f172a 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+}
+
+.glass-panel {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-strong {
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(2, 6, 23, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(34, 211, 238, 0.3);
+  box-shadow: 0 20px 44px -18px rgba(6, 182, 212, 0.24), 0 0 0 1px rgba(34, 211, 238, 0.12);
+}
+
+.ocean-text-gradient {
+  background: linear-gradient(115deg, #67e8f9 0%, #22d3ee 42%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-ocean {
+  background: linear-gradient(135deg, #06b6d4 0%, #0d9488 100%);
+  box-shadow: 0 8px 24px -8px rgba(6, 182, 212, 0.55);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.btn-ocean:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -8px rgba(34, 211, 238, 0.65);
+  filter: brightness(1.06);
+}
+
+.btn-ocean:active {
+  transform: translateY(0);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.45);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toastUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-drawer {
+  animation: slideInRight 260ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.animate-toast {
+  animation: toastUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
