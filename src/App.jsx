@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, CheckCircle2, Search, Sparkles } from 'lucide-react';
+import { ArrowUpDown, CheckCircle2, Search, Server, Sparkles } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import FishCard from './components/FishCard';
@@ -11,6 +11,7 @@ import { FISH_DATA } from './data/fishes';
 
 const FILTER_PILLS = ['All', 'Freshwater', 'Saltwater', 'Rare'];
 const CART_STORAGE_KEY = 'aquaworld-cart-v1';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -18,6 +19,8 @@ export default function App() {
   const [sortBy, setSortBy] = useState('featured');
   const [cartOpen, setCartOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [backendStatus, setBackendStatus] = useState('checking'); // 'checking' | 'connected' | 'offline'
+  const [apiFishCount, setApiFishCount] = useState(0);
   const toastTimer = useRef(null);
 
   const [cartItems, setCartItems] = useState(() => {
@@ -36,6 +39,34 @@ export default function App() {
       // Ignore storage errors
     }
   }, [cartItems]);
+
+  // Connect to Node.js/Express Backend API
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const healthRes = await fetch(`${API_URL}/api/health`);
+        if (healthRes.ok) {
+          const healthData = await healthRes.json();
+          console.log('Backend Health:', healthData);
+          setBackendStatus('connected');
+        } else {
+          setBackendStatus('offline');
+        }
+
+        const fishRes = await fetch(`${API_URL}/api/fishes`);
+        if (fishRes.ok) {
+          const fishData = await fishRes.json();
+          console.log('Backend Fishes API:', fishData);
+          setApiFishCount(Array.isArray(fishData) ? fishData.length : 0);
+        }
+      } catch (err) {
+        console.error('Backend connection error:', err);
+        setBackendStatus('offline');
+      }
+    };
+
+    checkBackend();
+  }, []);
 
   const showToast = (message) => {
     setToast(message);
@@ -114,10 +145,29 @@ export default function App() {
         <section id="shop" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                Live Fish Marketplace
-              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Live Fish Marketplace
+                </span>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${backendStatus === 'connected'
+                      ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+                      : backendStatus === 'checking'
+                        ? 'border-amber-400/30 bg-amber-500/10 text-amber-300'
+                        : 'border-rose-400/30 bg-rose-500/10 text-rose-300'
+                    }`}
+                >
+                  <Server className="h-3.5 w-3.5" />
+                  {backendStatus === 'connected'
+                    ? `API Connected (${apiFishCount} items synced)`
+                    : backendStatus === 'checking'
+                      ? 'Connecting to API...'
+                      : 'API Offline'}
+                </span>
+              </div>
+
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 Shop Vibrant Species
               </h2>
@@ -142,11 +192,10 @@ export default function App() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveFilter(pill)}
-                      className={`rounded-xl px-4 py-2 text-xs font-bold transition-all duration-200 ${
-                        active
+                      className={`rounded-xl px-4 py-2 text-xs font-bold transition-all duration-200 ${active
                           ? 'btn-ocean text-slate-950'
                           : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
-                      }`}
+                        }`}
                     >
                       {pill}
                     </button>
